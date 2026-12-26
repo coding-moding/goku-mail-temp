@@ -15,8 +15,18 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Add pre-installed Android Tools to PATH
+      - name: Link pre-installed Android SDK & Tools
         run: |
+          # Point ~/android-sdk to GitHub's pre-installed Android SDK
+          ln -sfn "$ANDROID_HOME" "$HOME/android-sdk"
+
+          # If android-34 isn't pre-installed, link the latest installed platform to android-34
+          if [ ! -d "$ANDROID_HOME/platforms/android-34" ]; then
+            LATEST_PLATFORM=$(find "$ANDROID_HOME/platforms" -maxdepth 1 -mindepth 1 | sort -V | tail -n 1)
+            ln -sfn "$LATEST_PLATFORM" "$ANDROID_HOME/platforms/android-34"
+          fi
+
+          # Add pre-installed build-tools (aapt2, d8, apksigner, zipalign) to PATH
           BUILD_TOOLS_DIR=$(find "$ANDROID_HOME/build-tools" -maxdepth 1 -mindepth 1 | sort -V | tail -n 1)
           echo "$BUILD_TOOLS_DIR" >> $GITHUB_PATH
           echo "$ANDROID_HOME/platform-tools" >> $GITHUB_PATH
