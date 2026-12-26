@@ -1,10 +1,11 @@
-
-name: Run Build Script
+name: Build APK
 
 on:
   push:
     branches: [ main ]
-  workflow_dispatch: # Allows manual triggering from the Actions tab
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
 
 jobs:
   build:
@@ -14,5 +15,19 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Add pre-installed Android Tools to PATH
+        run: |
+          BUILD_TOOLS_DIR=$(find "$ANDROID_HOME/build-tools" -maxdepth 1 -mindepth 1 | sort -V | tail -n 1)
+          echo "$BUILD_TOOLS_DIR" >> $GITHUB_PATH
+          echo "$ANDROID_HOME/platform-tools" >> $GITHUB_PATH
+
       - name: Run build.sh
         run: bash ./build.sh
+
+      - name: Upload built APK
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-output
+          path: "**/*.apk"
+          if-no-files-found: warn
