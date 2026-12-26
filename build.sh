@@ -7,10 +7,23 @@
 set -e
 cd "$(dirname "$0")"
 
-export JAVA_HOME="${JAVA_HOME:-$HOME/android-sdk/jdk}"
+if [ -z "${JAVA_HOME:-}" ] || [ ! -x "$JAVA_HOME/bin/java" ]; then
+  JAVA_HOME="$(dirname "$(dirname "$(readlink -f "$(command -v javac)")")")"
+fi
+export JAVA_HOME
+
 ANDROID_SDK="${ANDROID_SDK:-$HOME/android-sdk}"
 ANDROID_JAR="$ANDROID_SDK/platforms/android-34/android.jar"
-export PATH="$JAVA_HOME/bin:$ANDROID_SDK/build-tools/34.0.0:$PATH"
+BUILD_TOOLS_DIR="$ANDROID_SDK/build-tools/34.0.0"
+if [ ! -d "$BUILD_TOOLS_DIR" ]; then
+  BUILD_TOOLS_DIR="$(find "$ANDROID_SDK/build-tools" -mindepth 1 -maxdepth 1 -type d \
+    -name '34.0.0' -o -name '34.0.*' | sort -V | tail -n 1)"
+fi
+if [ -z "$BUILD_TOOLS_DIR" ] || [ ! -d "$BUILD_TOOLS_DIR" ]; then
+  echo "Android build-tools 34.0.0 (or 34.0.x) not found under $ANDROID_SDK/build-tools" >&2
+  exit 1
+fi
+export PATH="$JAVA_HOME/bin:$BUILD_TOOLS_DIR:$PATH"
 
 rm -rf build && mkdir -p build/gen build/classes build/dex
 aapt2 compile --dir res -o build/compiled.zip
