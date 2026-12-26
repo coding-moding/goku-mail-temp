@@ -17,7 +17,7 @@ ANDROID_JAR="$ANDROID_SDK/platforms/android-34/android.jar"
 BUILD_TOOLS_DIR="$ANDROID_SDK/build-tools/34.0.0"
 if [ ! -d "$BUILD_TOOLS_DIR" ]; then
   BUILD_TOOLS_DIR="$(find "$ANDROID_SDK/build-tools" -mindepth 1 -maxdepth 1 -type d \
-    -name '34.0.0' -o -name '34.0.*' | sort -V | tail -n 1)"
+    \( -name '34.0.0' -o -name '34.0.*' \) | sort -V | tail -n 1)"
 fi
 if [ -z "$BUILD_TOOLS_DIR" ] || [ ! -d "$BUILD_TOOLS_DIR" ]; then
   echo "Android build-tools 34.0.0 (or 34.0.x) not found under $ANDROID_SDK/build-tools" >&2
